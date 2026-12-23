@@ -343,6 +343,33 @@ dialog::backdrop{background:#09080af2}
   .dlgFoot{align-self:end}
 }
 
+/* ---------- מוזיקה ---------- */
+#sound{position:fixed;z-index:3;left:max(14px,env(safe-area-inset-left));bottom:calc(14px + env(safe-area-inset-bottom));width:48px;height:48px;min-height:0;color:var(--amber2);border-color:#f2b25c66;background:#1a1416e6}
+#sound[hidden]{display:none}
+#sound svg{width:24px;height:24px}
+#sound .off,#sound.muted .on{display:none}
+#sound.muted .off{display:inline}
+#sound.muted{color:var(--mute)}
+#sound.ask{animation:pulse 1.8s ease-in-out infinite}
+#song{padding:14px 16px 26px;text-align:center}
+#song .player{width:min(100%,356px);height:200px;margin:8px auto 0;background:#000}
+/* במסך הפתיחה הנגן גלוי בלי גלילה: דפדפנים משהים נגן שלא רואים */
+body[data-phase="home"].music main{min-height:calc(100vh - 262px);min-height:calc(100svh - 262px)}
+body[data-phase="home"].music .fan{height:clamp(110px,18vh,240px);margin-bottom:12px}
+body[data-phase="home"].music .fan .paper{max-width:22vh}
+/* בטלפון: מקום לכפתור הרמקול משמאל לנגן */
+@media (max-width:759px){#song .player{width:auto;margin-left:58px;margin-right:0}}
+#song iframe{display:block;width:100%;height:100%;border:0}
+@media (min-width:760px) and (min-height:541px) and (min-aspect-ratio:5/4){
+  #sound{left:calc(var(--pad) + .4rem);bottom:.95rem;width:2.3rem;height:2.3rem}
+  #sound svg{width:1.4rem;height:1.4rem}
+  body[data-phase="home"].music{--h:calc(100vh - var(--head) - 3.6rem - 262px)}
+  body[data-phase="home"].music .fan{height:var(--h);min-height:0;margin:0}
+  body[data-phase="home"].music .fan .paper{max-width:calc(var(--h)*1.05)}
+  /* מפנה מקום לכפתור בשוליים של התמונה הרביעית */
+  .cards .paper:nth-child(4) .bar{padding-left:3.1rem}
+}
+
 /* ---------- פחות תנועה ---------- */
 @media (prefers-reduced-motion:reduce){
   *,*::before,*::after{animation-duration:.001ms!important;animation-delay:0s!important;animation-iteration-count:1!important;transition:none!important;scroll-behavior:auto!important}
