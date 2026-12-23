@@ -185,6 +185,22 @@ dialog::backdrop{background:#09080af2}
 .btns{display:flex;justify-content:center;gap:10px;width:100%}
 .btns button{flex:1;width:auto;min-height:52px;font-size:17px}
 
+/* ---------- התיבה והכרטיס לסרט ---------- */
+.box{position:relative;container-type:inline-size;width:min(72vw,40svh);aspect-ratio:1/1.02;margin:14px auto 16px;isolation:isolate}
+.box::before{content:"";position:absolute;inset:-14% -18% 4%;z-index:-2;border-radius:50%;background:radial-gradient(closest-side,#f2b25c80,#f2b25c1f 60%,transparent);animation:fade 1s .55s both}
+.box i{position:absolute;font-style:normal}
+.inside{inset:52% 3% 12%;z-index:-1;border-radius:4px;background:linear-gradient(#1a0f08,#3b2615)}
+.front{inset:60% 0 0;z-index:1;display:grid;place-items:center;border-radius:4px 4px 8px 8px;color:#a8231d;font:900 9.5cqw/1 var(--serif);background:linear-gradient(170deg,#c89a63,#8f6236);box-shadow:inset 0 2px 0 #ffffff40,0 22px 34px -12px #000}
+.lid{inset:50% -3% 38%;z-index:2;border-radius:5px;background:linear-gradient(170deg,#dcb07a,#a57644);box-shadow:0 5px 10px #0009;opacity:0;animation:lid 1s .15s var(--ease) backwards}
+.ticket{position:absolute;min-height:0;inset:0 9% 34%;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:.35em;padding:0 8px 7%;border-radius:6px;color:var(--print);text-decoration:none;font-size:6.3cqw;background:linear-gradient(155deg,#fbf5e9,#e6dac5);box-shadow:0 14px 26px -8px #000c;animation:rise .9s .75s var(--ease) both}
+.ticket small{font-size:.9em;font-weight:700;letter-spacing:.08em;color:#6b5a4c}
+.ticket b{font:900 2.7em/1 var(--serif)}
+.ticket span{padding:.45em .95em;border-radius:99px;font-weight:800;color:#fff;background:#b3201b;white-space:nowrap}
+.ticket:focus-visible{outline:3px solid #fff;outline-offset:3px}
+@media (hover:hover){.ticket:hover{filter:brightness(1.05)}}
+@keyframes lid{from{opacity:1}45%{opacity:1;transform:translate(6%,-60%) rotate(-7deg)}to{opacity:0;transform:translate(70%,-190%) rotate(38deg)}}
+@keyframes rise{from{transform:translateY(72%) scale(.86);opacity:0}30%{opacity:1}}
+
 /* ---------- תנועה ---------- */
 @keyframes appear{from{opacity:0;transform:translateY(12px)}}
 @keyframes fade{from{opacity:0}}
@@ -343,34 +359,22 @@ dialog::backdrop{background:#09080af2}
   .dlgFoot{align-self:end}
 }
 
-/* ---------- מוזיקה ---------- */
-#sound{position:fixed;z-index:3;left:max(14px,env(safe-area-inset-left));bottom:calc(14px + env(safe-area-inset-bottom));width:48px;height:48px;min-height:0;color:var(--amber2);border-color:#f2b25c66;background:#1a1416e6}
-#sound[hidden]{display:none}
-#sound svg{width:24px;height:24px}
-#sound .off,#sound.muted .on{display:none}
-#sound.muted .off{display:inline}
-#sound.muted{color:var(--mute)}
-#sound.ask{animation:pulse 1.8s ease-in-out infinite}
-#song{padding:14px 16px 26px;text-align:center}
-#song .player{width:min(100%,356px);height:200px;margin:8px auto 0;background:#000}
-/* במסך הפתיחה הנגן גלוי בלי גלילה: דפדפנים משהים נגן שלא רואים */
-body[data-phase="home"].music main{min-height:calc(100vh - 262px);min-height:calc(100svh - 262px)}
-body[data-phase="home"].music .fan{height:clamp(110px,18vh,240px);margin-bottom:12px}
-body[data-phase="home"].music .fan .paper{max-width:22vh}
-/* בטלפון: מקום לכפתור הרמקול משמאל לנגן */
-@media (max-width:759px){#song .player{width:auto;margin-left:58px;margin-right:0}}
-#song iframe{display:block;width:100%;height:100%;border:0}
-@media (min-width:760px) and (min-height:541px) and (min-aspect-ratio:5/4){
-  #sound{left:calc(var(--pad) + .4rem);bottom:.95rem;width:2.3rem;height:2.3rem}
-  #sound svg{width:1.4rem;height:1.4rem}
-  body[data-phase="home"].music{--h:calc(100vh - var(--head) - 3.6rem - 262px)}
-  body[data-phase="home"].music .fan{height:var(--h);min-height:0;margin:0}
-  body[data-phase="home"].music .fan .paper{max-width:calc(var(--h)*1.05)}
-  /* מפנה מקום לכפתור בשוליים של התמונה הרביעית */
-  .cards .paper:nth-child(4) .bar{padding-left:3.1rem}
-}
-
 /* ---------- פחות תנועה ---------- */
 @media (prefers-reduced-motion:reduce){
   *,*::before,*::after{animation-duration:.001ms!important;animation-delay:0s!important;animation-iteration-count:1!important;transition:none!important;scroll-behavior:auto!important}
+}
+
+/* ---------- מסך התיבה: גדול בטלוויזיה, לצד הטקסט בטלפון שוכב ---------- */
+@media (min-width:760px) and (min-height:541px) and (min-aspect-ratio:5/4){
+  .box{width:min(48vh,34vw);margin:5vh auto 1.2rem}
+  [data-phase="film"] #game>p{font-size:1.2rem;margin:.6rem auto .4rem;max-width:none}
+}
+@media (orientation:landscape) and (max-height:540px){
+  [data-phase="film"] #game{display:grid;grid-template-columns:auto minmax(0,1fr);grid-template-rows:1fr repeat(4,auto) 1fr;column-gap:26px;align-items:center;justify-items:center}
+  [data-phase="film"] #game>*{grid-column:2}
+  [data-phase="film"] #game>.flag{grid-row:2}
+  [data-phase="film"] #game>h1{grid-row:3}
+  [data-phase="film"] #game>p{grid-row:4}
+  [data-phase="film"] #seen{grid-row:5}
+  [data-phase="film"] #game>.box{grid-column:1;grid-row:1/-1;width:60vh;margin:0 20px}
 }

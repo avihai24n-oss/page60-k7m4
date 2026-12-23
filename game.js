@@ -11,7 +11,9 @@ const game = $('game'), modal = $('detail'), step = $('step'), statusLine = $('s
 const album = typeof rounds !== 'undefined' && Array.isArray(rounds) ? rounds : [];
 const total = album.length;
 const SOFA = 'assets/sofa.webp';
-const PHASES = ['home', 'round', 'reveal', 'code', 'final', 'end', 'preview'];
+// הסרט שיוצא מהתיבה אחרי הקוד. בלי מזהה המסך מדולג והמשחק עובר ישר לספה
+const FILM = 'Xfy5ukMJA54';
+const PHASES = ['home', 'round', 'reveal', 'code', 'film', 'final', 'end', 'preview'];
 const TILT = [-1.8, 1.4, 1.5, -1.6];
 const ZOOM = 2.6;
 
@@ -44,7 +46,7 @@ function normalize(s) {
     const wrong = Array.isArray(s.wrong) ? [...new Set(s.wrong)].filter(i => Number.isInteger(i) && i >= 0 && i < R.cards.length && i !== R.correct) : [];
     return { phase: s.phase, round, wrong, hint: !!s.hint };
   }
-  return complete ? Object.assign(blank(), { phase: s.phase, round: total - 1 }) : waiting();
+  return complete ? Object.assign(blank(), { phase: s.phase === 'film' && !FILM ? 'final' : s.phase, round: total - 1 }) : waiting();
 }
 
 let S = blank(), V = null, lastView = '', booted = false;
@@ -168,7 +170,7 @@ const SCREENS = {
     $('unlock').onsubmit = e => {
       e.preventDefault();
       if (pin.value.length !== n) return;
-      if (pin.value === key) { go('final'); return }
+      if (pin.value === key) { go(FILM ? 'film' : 'final'); return }
       pin.value = ''; paint();
       err.textContent = 'הקוד לא מתאים. נסו שוב לפי סדר הסבבים.';
       const box = pin.parentNode; box.classList.remove('alert'); void box.offsetWidth; box.classList.add('alert');
@@ -182,6 +184,20 @@ const SCREENS = {
       peek.setAttribute('aria-expanded', on);
     };
     warm([SOFA]);
+  },
+
+  // הקוד פותח תיבה, ומתוכה יוצא כרטיס עם הקישור לסרט
+  film() {
+    game.innerHTML =
+      '<div class="flag">הקוד נכון</div>' +
+      '<h1 tabindex="-1">התיבה <em>נפתחה!</em></h1>' +
+      '<div class="box"><i class="lid" aria-hidden="true"></i><i class="inside" aria-hidden="true"></i>' +
+      '<a class="ticket" id="film" href="https://youtu.be/' + esc(FILM) + '" target="_blank" rel="noopener"><small>סרט סודי</small><b>תיק 60</b><span>▶ לצפייה בסרט</span></a>' +
+      '<i class="front" aria-hidden="true">סודי ביותר</i></div>' +
+      '<p>מכבים את האור, מגבירים את הקול, וכולם מתיישבים מול המסך.</p>' +
+      action('seen', 'צפינו, ממשיכים ←', 'text');
+    $('film').onclick = () => { const seen = $('seen'); seen.className = 'primary'; seen.textContent = 'צפינו, למשימה האחרונה ←' };
+    $('seen').onclick = () => go('final');
   },
 
   final() {
@@ -222,7 +238,7 @@ const SCREENS = {
   }
 };
 
-const LABELS = { home: 'מעטפה 03', code: 'הקוד הסודי', final: 'המשימה האחרונה', end: 'המשימה האחרונה', preview: 'תצוגה מקדימה' };
+const LABELS = { home: 'מעטפה 03', code: 'הקוד הסודי', film: 'התיבה נפתחה', final: 'המשימה האחרונה', end: 'המשימה האחרונה', preview: 'תצוגה מקדימה' };
 
 function render(o = {}) {
   if (modal.open) modal.close();
@@ -404,50 +420,5 @@ if (document.fullscreenEnabled && rootEl.requestFullscreen) {
   });
 }
 resetBtn.onclick = () => restart(true);
-
-/* ---------- מוזיקה ---------- */
-// השיר מתנגן מהנגן הרשמי של YouTube שבתחתית הדף. דפדפנים מתירים קול רק אחרי נגיעה ראשונה.
-// בלי אינטרנט הכפתור לא מופיע והמשחק עובד כרגיל.
-(() => {
-  const SONG = 'LWXUdqvVO8Y', VOLUME = 35, btn = $('sound'), box = $('song');
-  if (!/^https?:$/.test(location.protocol)) return;
-  let player = null, touched = false, playing = false, muted = false;
-  try { muted = localStorage.getItem('page60:muted') === '1' } catch {}
-  const label = () => {
-    const t = muted ? 'הפעלת המוזיקה' : 'השתקת המוזיקה';
-    btn.classList.toggle('muted', muted); btn.title = t; btn.setAttribute('aria-label', t);
-  };
-  const start = () => {
-    if (!player || !touched || muted || playing) return;
-    player.unMute(); player.setVolume(VOLUME); player.playVideo();
-    // יש טלפונים שדורשים לחיצה על הנגן עצמו: הכפתור מהבהב ומוביל אליו
-    setTimeout(() => btn.classList.toggle('ask', !playing && !muted), 5000);
-  };
-  btn.onclick = () => {
-    touched = true;
-    if (!player || btn.classList.contains('ask')) { box.scrollIntoView({ behavior: calm() ? 'auto' : 'smooth', block: 'end' }); return }
-    muted = !muted;
-    try { localStorage.setItem('page60:muted', muted ? '1' : '0') } catch {}
-    label();
-    if (muted) player.pauseVideo(); else { playing = false; start() }
-  };
-  document.addEventListener('click', e => { if (!btn.contains(e.target)) { touched = true; start() } });
-  window.onYouTubeIframeAPIReady = () => {
-    box.hidden = btn.hidden = false; label();
-    document.body.classList.add('music');
-    new YT.Player('yt', {
-      width: '100%', height: '100%', videoId: SONG,
-      playerVars: { playsinline: 1, loop: 1, playlist: SONG, rel: 0, origin: location.origin },
-      events: {
-        onReady: e => { player = e.target; start() },
-        onStateChange: e => { playing = e.data === 1 || e.data === 3; if (e.data === 1) btn.classList.remove('ask') },
-        onError: e => { console.warn('YouTube', e.data); btn.hidden = box.hidden = true; document.body.classList.remove('music') }
-      }
-    });
-  };
-  const api = document.createElement('script');
-  api.src = 'https://www.youtube.com/iframe_api';
-  document.head.append(api);
-})();
 
 render();
