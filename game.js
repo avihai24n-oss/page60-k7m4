@@ -111,7 +111,12 @@ const SCREENS = {
         shot(c.src) + '<span class="bar"><strong>' + (gone(i) ? 'מקורית ✓' : 'תמונה ' + (i + 1)) + '</strong>' + MAG + '</span></button>').join('') + '</div>' +
       '<div class="tiny">הספרות שאספתם</div>' + slots(digits(r), r, total, 'נאספו ' + r + ' מתוך ' + total + ' ספרות') +
       '<div id="hintBox">' + (R.hint && S.hint ? hint() : R.hint && S.wrong.length >= 2 ? '<button type="button" class="text" id="hint">צריכים רמז?</button>' : '') + '</div>';
-    game.querySelectorAll('.cards button').forEach((b, i) => { b.onclick = () => inspect(i) });
+    game.querySelectorAll('.cards button').forEach((b, i) => {
+      b.onclick = () => inspect(i);
+      // תמונה לאורך מקבלת במסך רחב מסגרת צרה
+      const im = b.querySelector('img'), fit = () => b.classList.toggle('tall', im.naturalHeight > im.naturalWidth);
+      if (im.complete && im.naturalWidth) fit(); else im.onload = fit;
+    });
     const h = $('hint');
     if (h) h.onclick = () => { S.hint = true; save(); $('hintBox').innerHTML = hint(); $('hintText').focus({ preventScroll: true }) };
     // טעינה מוקדמת רק של מה שבאמת קיים
@@ -377,6 +382,25 @@ modal.addEventListener('keydown', e => {
   else if (e.key === '-') { e.preventDefault(); setZoom(1) }
 });
 window.addEventListener('resize', refit);
+
+/* ---------- מחשב וטלוויזיה ---------- */
+// מקשים 1 עד 4 פותחים תמונה, גם מהשולחן וגם מתוך הבדיקה מקרוב
+document.addEventListener('keydown', e => {
+  if (S.phase !== 'round' || e.altKey || e.ctrlKey || e.metaKey || !/^[1-9]$/.test(e.key)) return;
+  const i = +e.key - 1;
+  if (i >= album[S.round].cards.length) return;
+  e.preventDefault();
+  if (V) show(i); else inspect(i);
+});
+const fullBtn = $('full'), rootEl = document.documentElement;
+if (document.fullscreenEnabled && rootEl.requestFullscreen) {
+  fullBtn.hidden = false;
+  fullBtn.onclick = () => { (document.fullscreenElement ? document.exitFullscreen() : rootEl.requestFullscreen()).catch(() => {}) };
+  document.addEventListener('fullscreenchange', () => {
+    const t = document.fullscreenElement ? 'יציאה ממסך מלא' : 'מסך מלא';
+    fullBtn.title = t; fullBtn.setAttribute('aria-label', t);
+  });
+}
 resetBtn.onclick = () => restart(true);
 
 render();
