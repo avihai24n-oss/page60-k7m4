@@ -154,7 +154,7 @@ const SCREENS = {
       '<form id="unlock" novalidate><div class="code">' + slots([], -1, n) +
       '<input dir="ltr" id="pin" type="text" aria-label="קוד בן ' + n + ' ספרות" inputmode="numeric" pattern="[0-9]*" autocomplete="off" enterkeyhint="done" maxlength="' + n + '"></div>' +
       '<div class="err" role="alert" id="error"></div>' +
-      '<button type="submit" class="primary" id="enter">פתיחת המעטפה</button></form>' +
+      '<button type="submit" class="primary" id="enter">פתיחת העמוד</button></form>' +
       '<button type="button" class="text" id="peek" aria-expanded="false" aria-controls="memory">להציץ בגב הקלפים</button><div id="memory" hidden></div>';
     const pin = $('pin'), enter = $('enter'), err = $('error'), peek = $('peek'), cells = [...game.querySelectorAll('.code b')];
     const paint = () => {
@@ -186,10 +186,11 @@ const SCREENS = {
 
   final() {
     game.innerHTML =
-      '<div class="flag">הקוד התקבל</div>' +
+      '<div class="flag">עמוד 60 נפתח</div>' +
       '<h1 tabindex="-1">ועכשיו <em>לספה!</em></h1>' +
       '<button type="button" class="paper end" id="sofa" aria-label="תמונת השחזור, להגדלה">' + shot(SOFA, 'תמונת השחזור') + '<span class="bar"><strong>התמונה לשחזור</strong>' + MAG + '</span></button>' +
-      '<p>עדי, אריאל ואביחי, תפסו את מקומכם לפי התמונה. שחזרו את התנוחות ואת הפרצופים. אבא מצלם ואמא מחליטה אם עברתם.</p>' +
+      '<p>אמא, זה העמוד שהכנו לך.<br>' +
+      'עדי, אריאל ואביחי, תפסו את מקומכם לפי התמונה. שחזרו את התנוחות והפרצופים. אבא מצלם ואמא מחליטה אם עברתם.</p>' +
       action('done', 'אמא אישרה את השחזור ✓');
     $('sofa').onclick = () => openViewer([{ src: SOFA, name: 'התמונה לשחזור', alt: 'תמונת השחזור' }], 0, false);
     $('done').onclick = () => go('end');
@@ -200,7 +201,8 @@ const SCREENS = {
       '<div class="medal" aria-hidden="true">60</div>' +
       '<div class="flag">המשימה הושלמה</div>' +
       '<h1 tabindex="-1">אמא, <em>מזל טוב!</em></h1>' +
-      '<p>לאלבום המשפחתי יש עכשיו תמונה חדשה.<br>אביחי, הגיע הזמן למסור לאמא את מעטפה 4.</p>' +
+      '<p>לאלבום המשפחתי יש עכשיו תמונה חדשה.<br>ועכשיו תבחרי איפה בווילה נצטלם כולנו היום.</p>' +
+      '<p><strong>יום הולדת 60 שמח, אמא!</strong><br>מאיתנו אלייך</p>' +
       action('again', 'משחק חדש', 'text');
     $('again').onclick = () => restart(true);
   },
